@@ -1,0 +1,19 @@
+.netlify
+__pycache__/
+*.pyc
+zalo_config.json
+
+# Exclude all videos & presentation slides
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.pptx
+*.ppt
+slides.html
+assets/slides/
+src/utils/videoRecorder.js
+
+# Exclude generated TTS audio cache
+assets/voices/cache/

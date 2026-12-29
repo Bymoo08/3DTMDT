@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CÔNG TY TMĐT KIÊN ĐỊNH — Trung Tâm Điều Hành 3D &amp; Đại Đô Thị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2248%22>🏢</text></svg>" />
+  <link rel="stylesheet" href="./styles.css?v=30" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Sleek Single-Row Top Command Bar (HEOS Smart HQ Style) -->
+  <header class="hud-header" id="hud-header">
+    <div class="top-bar glass-panel">
+      <div class="top-left-stats">
+        <div class="brand-pill">
+          <span class="brand-pulse"></span>
+          <span>CÔNG TY TMĐT KIÊN ĐỊNH</span>
+        </div>
+        <button type="button" class="stat-chip export-chip" id="top-attendance-chip" title="Xem Danh sách Chấm công Nhân viên & Điểm danh FaceID">
+          <span class="stat-lbl">🕒 Chấm công</span>
+          <strong class="stat-val cyan" id="stat-att-rate">12/12</strong>
+        </button>
+        <div class="stat-chip">
+          <span class="stat-lbl">Phòng</span>
+          <strong class="stat-val">13</strong>
+        </div>
+        <div class="stat-chip tasks-chip">
+          <span class="stat-lbl">Công việc</span>
+          <strong class="stat-val" id="stat-total">6</strong>
+          <span class="mini-tag green" title="Hoàn thành">✓ <b id="stat-done">2</b></span>
+          <span class="mini-tag cyan" title="Đang làm">⚡ <b id="stat-active">4</b></span>
+        </div>
+        <button type="button" class="stat-chip export-chip" id="top-export-chip" title="Xem Vận chuyển Đô thị & Xuất khẩu Quốc tế bằng Tàu biển / Máy bay">
+          <span class="stat-lbl">🌍 Xuất khẩu</span>
+          <strong class="stat-val gold" id="stat-export-usd">$2,160</strong>
+        </button>
+      </div>
+
+      <div class="top-center-controls">
+        <div class="floor-switcher" id="floor-switcher" title="Chọn tầng hiển thị">
+          <button type="button" class="floor-btn active" data-floor="all">🏢 Toàn tòa</button>
+          <button type="button" class="floor-btn" data-floor="2">T3</button>
+          <button type="button" class="floor-btn" data-floor="1">T2</button>
+          <button type="button" class="floor-btn" data-floor="0">T1</button>
+        </div>
+
+        <select class="zone-select" id="zone-select" title="Chọn nhanh góc nhìn khu vực"></select>
+
+        <button class="cta-btn" id="btn-open-task-modal" title="Giao nhiệm vụ mới cho AI Agent">
+          <span>📝</span> Giao việc
+        </button>
+
+        <button class="pill-btn gold-pill" id="btn-ceo-trip" title="Đưa Sếp Kiên lên Chuyên cơ KĐ-ONE bay đi công tác Đỉnh Landmark 88 — PGĐ Định ở lại điều hành Trụ sở">
+          <span>🚁</span> Công tác Landmark
+        </button>
+
+        <button class="pill-btn report-btn" id="btn-daily-report" title="Xem Báo cáo Tháng, Bảng Chấm công Nhân viên & Gửi Zalo / Xuất Excel">
+          <span>📊</span> Báo cáo tháng
+        </button>
+
+        <button class="pill-btn weather-chip" id="btn-theme-mode" title="Chọn thời tiết & thời điểm trong ngày">
+          <span class="wx-icon" id="wx-icon">☀️</span>
+          <span class="wx-temp" id="wx-temp">32°C</span>
+          <span class="wx-label" id="wx-label">Nắng đẹp</span>
+          <span class="wx-caret">▾</span>
+        </button>
+
+        <button class="pill-btn active" id="btn-toggle-voice" title="Bật/Tắt giọng nói Tiếng Việt của các phòng">
+          <span>🔊</span> Voice: BẬT
+        </button>
+
+        <button class="pill-btn active" id="btn-toggle-dialogue" title="Bật/Tắt hội thoại 3D">
+          <span>💬</span> Hội thoại
+        </button>
+
+        <button class="pill-btn" id="btn-toggle-tour" title="Tour Review tổng thể 12 bước hoạt động khép kín của công ty">
+          <span>🎬</span> Tour Review
+        </button>
+
+        <button class="pill-btn" id="btn-fireworks" title="Bắn Pháo Hoa Nghệ Thuật 3D & Đèn Sky-Beam Lộng Lẫy">
+          <span>🎆</span> Pháo hoa
+        </button>
+      </div>
+
+      <div class="top-right-tools">
+        <button class="pill-btn" id="btn-perf-mode" title="Chuyển chế độ đồ họa Chuẩn / Siêu mượt FPS cao">
+          <span>🚀</span> <b id="fps-badge">60</b> FPS
+        </button>
+        <button class="pill-btn active" id="btn-toggle-labels" title="Bật/Tắt nhãn tên">
+          <span>🏷️</span> Nhãn
+        </button>
+        <button class="pill-btn active" id="btn-toggle-workflows" title="Bật/Tắt tia dẫn đường">
+          <span>⚡</span> Tia lệnh
+        </button>
+        <button class="pill-btn" id="btn-toggle-cinema" title="Thu gọn giao diện để ngắm 3D">
+          <span>👁️</span> Gọn
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Panel: Task Feed & Personnel Roster -->
+  <aside class="left-dock glass-panel" id="left-dock">
+    <div class="dock-tabs">
+      <button class="dock-tab active" data-tab="rooms">🏢 Phòng</button>
+      <button class="dock-tab" data-tab="tasks">📋 Việc (<span id="tab-task-count">6</span>)</button>
+      <button class="dock-tab" data-tab="product" title="Xuất khẩu Tàu/Máy bay & Theo dõi Ô tô vận chuyển">🌍 Đội xe</button>
+      <button class="dock-tab" data-tab="attendance" title="Chấm công & Danh sách chấm công 12 nhân viên">🕒 Công</button>
+      <button class="dock-tab" data-tab="roster">🤖 NPC</button>
+      <button class="collapse-btn" id="btn-collapse-roster" title="Thu gọn/Mở rộng">▾</button>
+    </div>
+
+    <div class="tab-body" id="tab-rooms">
+      <div class="rooms-hint">Ấn nút chức năng trên từng phòng để điều động NPC thực thi ngay:</div>
+      <div class="rooms-list" id="rooms-list"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-tasks">
+      <div class="live-gmv-banner">
+        <div>
+          <span class="gmv-sub">GMV REAL-TIME</span>
+          <strong id="metric-gmv">2,845 tỷ ₫</strong>
+        </div>
+        <div>
+          <span class="gmv-sub">ĐƠN ĐANG XỬ LÝ</span>
+          <strong class="orange" id="metric-orders">14.628</strong>
+        </div>
+      </div>
+      <div class="task-feed-list" id="task-feed-list"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-product">
+      <div class="product-card" id="product-card"></div>
+      <div class="export-hub-card" id="export-hub-card"></div>
+      <div class="fleet-track-box" id="fleet-track-box">
+        <div class="ft-header">
+          <span>🚛 Theo dõi Ô tô Xuất khẩu &amp; Liên kho</span>
+          <small id="ft-active-tag">GPS Live</small>
+        </div>
+        <div class="fleet-track-list" id="fleet-track-list"></div>
+      </div>
+      <div class="pipeline-list" id="pipeline-list"></div>
+      <div class="pipeline-events" id="pipeline-events"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-attendance">
+      <div class="att-summary-card" id="att-summary-card"></div>
+      <button type="button" class="att-checkin-all-btn" id="btn-checkin-all">
+        ✅ Điểm danh &amp; Quét FaceID Toàn Công Ty
+      </button>
+      <div class="att-roster-list" id="att-roster-list"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-roster">
+      <div class="roster-list" id="roster-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Profile & Operations Panel -->
+  <aside class="inspector-drawer glass-panel hidden" id="inspector-drawer">
+    <button class="drawer-close" id="btn-close-inspector" title="Đóng">✕</button>
+    <div id="inspector-content"></div>
+  </aside>
+
+  <!-- Bottom-Left Circular Camera D-Pad / Joystick -->
+  <div class="dpad-widget glass-panel" id="dpad-widget" title="Điều khiển camera 3D">
+    <button class="dpad-btn up" id="dpad-up" title="Tiến / Xoay lên">▲</button>
+    <button class="dpad-btn left" id="dpad-left" title="Xoay trái">◀</button>
+    <button class="dpad-center" id="dpad-home" title="Về toàn cảnh Isometric">🏠</button>
+    <button class="dpad-btn right" id="dpad-right" title="Xoay phải">▶</button>
+    <button class="dpad-btn down" id="dpad-down" title="Lùi / Xoay xuống">▼</button>
+    <div class="dpad-zoom">
+      <button class="zoom-btn" id="dpad-zoom-in" title="Phóng to">+</button>
+      <button class="zoom-btn" id="dpad-zoom-out" title="Thu nhỏ">−</button>
+    </div>
+  </div>
+
+  <!-- Bottom-Center Quick Zone Dock with Clean Scroll Arrows -->
+  <nav class="camera-dock glass-panel" id="camera-dock">
+    <button type="button" class="dock-scroll-btn" id="dock-scroll-left" title="Cuộn sang trái">‹</button>
+    <div class="cam-buttons-viewport" id="cam-buttons-viewport">
+      <div class="cam-buttons" id="cam-buttons"></div>
+    </div>
+    <button type="button" class="dock-scroll-btn" id="dock-scroll-right" title="Cuộn sang phải">›</button>
+  </nav>
+
+  <!-- Interactive Task Assignment Modal ("Giao nhiệm vụ mới") -->
+  <div class="modal-backdrop hidden" id="task-modal">
+    <div class="modal-card glass-panel">
+      <div class="modal-head">
+        <h3>📝 Giao Nhiệm Vụ Mới (Tác chiến 3D)</h3>
+        <button class="drawer-close" id="btn-close-modal">✕</button>
+      </div>
+      <form id="task-form" class="task-form">
+        <div class="form-row">
+          <label>Người giao chỉ thị</label>
+          <select id="form-leader">
+            <option value="GĐ Nguyễn Đức Kiên">👔 Giám đốc Nguyễn Đức Kiên (CEO)</option>
+            <option value="PGĐ Phan Bá Định">👔 Phó Giám đốc Phan Bá Định (COO)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Giao cho AI Agent thực hiện</label>
+          <select id="form-agent"></select>
+        </div>
+        <div class="form-row">
+          <label>Khu vực đến xử lý (đi đúng cửa qua A*)</label>
+          <select id="form-zone"></select>
+        </div>
+        <div class="form-row">
+          <label>Nội dung nhiệm vụ</label>
+          <input type="text" id="form-title" placeholder="VD: Kiểm tra gấp lô hàng Flash Sale..." required />
+          <div class="preset-chips" id="preset-chips">
+            <button type="button" class="preset-chip" data-text="Kiểm tra gấp lô hàng Flash Sale">⚡ Lô hàng Flash Sale</button>
+            <button type="button" class="preset-chip" data-text="Báo cáo doanh thu GMV & Hợp đồng sỉ">📊 Báo cáo GMV</button>
+            <button type="button" class="preset-chip" data-text="Xử lý đơn khiếu nại & chống hoàn">🛡️ Chống hoàn đơn</button>
+            <button type="button" class="preset-chip" data-text="Xuất hóa đơn điện tử lên xe tải">🚚 Xuất xe Loading Bay</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Mức độ ưu tiên</label>
+          <div class="priority-group">
+            <label class="prio-opt"><input type="radio" name="priority" value="Bình thường" /> Bình thường</label>
+            <label class="prio-opt"><input type="radio" name="priority" value="Cao" checked /> Cao</label>
+            <label class="prio-opt"><input type="radio" name="priority" value="Khẩn" /> 🔥 Khẩn</label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn" id="btn-cancel-modal">Hủy</button>
+          <button type="submit" class="cta-btn">🚀 Giao nhiệm vụ ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Monthly Report + Employee Attendance Roster + Zalo Sender + Excel Export -->
+  <div class="modal-backdrop hidden" id="report-modal">
+    <div class="modal-card report-card monthly-report-card glass-panel">
+      <div class="modal-head">
+        <div>
+          <h3>📊 Báo Cáo Tổng Hợp Tháng &amp; Chấm Công Nhân Viên</h3>
+          <p class="report-sub" id="report-timestamp">Đồng bộ thời gian thực từ Trung tâm Điều hành TMĐT &amp; Xuất khẩu Quốc tế 3D</p>
+        </div>
+        <div class="report-head-actions">
+          <select id="report-month-select" class="month-select" title="Chọn kỳ báo cáo tháng"></select>
+          <button class="drawer-close" id="btn-close-report">✕</button>
+        </div>
+      </div>
+
+      <div class="report-kpis" id="report-kpis"></div>
+
+      <div class="report-att-section">
+        <div class="ras-head">
+          <span>🕒 Danh sách Chấm công Nhân viên trong Tháng (12 Nhân sự)</span>
+          <button type="button" class="pill-btn mini-cfg-btn" id="btn-report-checkin-now">✅ Xác nhận đủ công hôm nay</button>
+        </div>
+        <div class="report-att-table-wrap">
+          <table class="report-att-table">
+            <thead>
+              <tr>
+                <th>Mã NV</th>
+                <th>Họ và Tên</th>
+                <th>Bộ phận / Vai trò</th>
+                <th>Giờ vào</th>
+                <th>Trạng thái</th>
+                <th>Ngày công</th>
+                <th>Tăng ca</th>
+                <th>KPI</th>
+              </tr>
+            </thead>
+            <tbody id="report-att-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Nội dung Báo cáo Tháng &amp; Tổng hợp Chấm công (gửi Zalo / lưu trữ)</label>
+        <textarea id="report-text" class="report-textarea" rows="5"></textarea>
+      </div>
+
+      <div class="zalo-section">
+        <div class="zalo-head">
+          <span class="zalo-title">💬 Gửi báo cáo qua Zalo theo SĐT</span>
+          <div class="zalo-head-right">
+            <span class="zalo-mode-tag" id="zalo-mode-tag">⚡ 1-Click Zalo</span>
+            <button type="button" class="pill-btn mini-cfg-btn" id="btn-toggle-zalo-cfg" title="Cấu hình Zalo Bot API / Webhook">⚙️ Bot API</button>
+          </div>
+        </div>
+
+        <div class="zalo-bot-config hidden" id="zalo-bot-config">
+          <div class="cfg-note">Nhập Webhook URL / Bot API Zalo (nếu có) để gửi thẳng vào chat bot không cần mở tab mới. Để trống sẽ dùng chế độ 1-Click Zalo.</div>
+          <div class="zalo-input-row">
+            <input type="url" id="zalo-api-url" placeholder="Webhook / Bot API URL (https://...)" />
+            <input type="password" id="zalo-bot-token" placeholder="Bot Token / Bearer (tuỳ chọn)" />
+          </div>
+          <div class="cfg-actions">
+            <button type="button" class="pill-btn" id="btn-save-zalo-cfg">💾 Lưu cấu hình Bot</button>
+            <button type="button" class="pill-btn" id="btn-clear-zalo-cfg">🗑️ Xóa cấu hình</button>
+          </div>
+        </div>
+
+        <div class="quick-contacts-wrap">
+          <span class="qc-label">Danh bạ nhanh:</span>
+          <div class="quick-contacts" id="quick-contacts"></div>
+        </div>
+
+        <div class="zalo-input-row">
+          <input type="tel" id="zalo-phone" placeholder="Nhập SĐT Zalo (VD: 0912345678)" />
+          <input type="text" id="zalo-contact-name" placeholder="Tên gợi nhớ (tuỳ chọn)" />
+        </div>
+
+        <div class="zalo-actions">
+          <button type="button" class="zalo-send-btn" id="btn-send-zalo">
+            <span>🔍</span> Tìm &amp; Gửi Zalo
+          </button>
+          <button type="button" class="excel-btn" id="btn-export-excel">
+            <span>📊</span> Xuất Excel
+          </button>
+          <button type="button" class="pill-btn" id="btn-copy-report" title="Chỉ copy nội dung báo cáo">
+            <span>📋</span> Copy
+          </button>
+        </div>
+
+        <div class="zalo-schedule-box">
+          <div class="sched-row">
+            <label class="sched-toggle">
+              <input type="checkbox" id="zalo-auto-enabled" />
+              <span>⏰ Tự động gửi báo cáo tháng tới SĐT trên vào lúc</span>
+            </label>
+            <input type="time" id="zalo-auto-time" value="18:00" />
+            <button type="button" class="pill-btn active" id="btn-save-schedule">💾 Lưu lịch</button>
+          </div>
+          <div class="sched-status" id="zalo-sched-status">Trạng thái: Chưa bật lịch tự động</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guided 12-Step Company Operations Review Tour Director -->
+  <div id="tour-director" class="tour-director glass-panel hidden">
+    <div class="td-top">
+      <div class="td-badge" id="td-step-badge">🎬 BƯỚC 01 / 12</div>
+      <div class="td-title" id="td-step-title">Cổng Chấm Công FaceID &amp; Sảnh Showroom</div>
+      <div class="td-controls">
+        <button type="button" class="td-btn" id="td-prev" title="Bước trước">⏮</button>
+        <button type="button" class="td-btn active" id="td-pause" title="Tạm dừng / Tiếp tục">⏸ Tạm dừng</button>
+        <button type="button" class="td-btn" id="td-next" title="Bước tiếp theo">⏭</button>
+        <button type="button" class="td-btn close" id="td-close" title="Thoát Tour Review">✕</button>
+      </div>
+    </div>
+    <div class="td-desc" id="td-step-desc">Mô tả chi tiết hoạt động...</div>
+    <div class="td-progress-track"><div class="td-progress-fill" id="td-progress-fill"></div></div>
+    <div class="td-dots" id="td-dots"></div>
+  </div>
+
+  <!-- Live Vietnamese Voice PA Broadcast Banner -->
+  <div id="voice-pa-banner" class="voice-pa-banner glass-panel hidden">
+    <div class="voice-eq" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="voice-pa-body">
+      <div class="voice-pa-meta" id="voice-pa-meta">🎙️ T3-03 Phòng Họp • Giọng Hoài My AI</div>
+      <div class="voice-pa-text" id="voice-pa-text">Đang phát thông báo tiếng Việt...</div>
+    </div>
+    <button type="button" class="voice-stop-btn" id="btn-stop-voice" title="Dừng giọng đọc">⏹️</button>
+  </div>
+
+  <!-- Weather Control Panel (9 chế độ thời tiết) -->
+  <div id="weather-panel" class="weather-panel glass-panel hidden">
+    <div class="wp-head">
+      <div>
+        <div class="wp-title">🌦️ Thời tiết & Không khí Đô thị</div>
+        <div class="wp-sub" id="wp-sub">Trời quang, nắng vàng rực rỡ</div>
+      </div>
+      <button class="drawer-close" id="btn-close-weather" title="Đóng">✕</button>
+    </div>
+    <div class="wp-stats">
+      <div class="wp-stat"><span>🌡️ Nhiệt độ</span><b id="wp-temp">32°C</b></div>
+      <div class="wp-stat"><span>💧 Độ ẩm</span><b id="wp-humid">58%</b></div>
+      <div class="wp-stat"><span>🌬️ Gió</span><b id="wp-wind">8 km/h</b></div>
+    </div>
+    <div class="wp-grid" id="wp-grid"></div>
+    <label class="wp-auto">
+      <input type="checkbox" id="wp-auto-cycle" />
+      <span>🔄 Tự động đổi thời tiết mỗi 35 giây (trình diễn)</span>
+    </label>
+  </div>
+
+  <!-- Lightning screen flash -->
+  <div id="lightning-flash" class="lightning-flash"></div>
+
+  <!-- Quick Chat / Directive Toast -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <h2>Đang khởi tạo Trung tâm Điều hành 3D...</h2>
+      <p>Hệ thống vách tường đặc, điều hướng A* &amp; 10 AI Agent tự chủ</p>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=30"></script>
+</body>
+</html>
